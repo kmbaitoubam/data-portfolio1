@@ -1,0 +1,222 @@
+-- Requête 1 : Afficher les titres des films 
+
+SELECT Titles FROM Movies; 
+
+-- Requête 2 : Afficher le film qui a un identifiant égale à 6
+
+SELECT Identifiant,Titles FROM Movies
+WHERE Identifiant=6;
+
+-- Requête 3 : Retrouvez les films sortis entre 2000 et 2010 
+
+SELECT Titles, Year FROM Movies 
+WHERE Year BETWEEN 2000 AND 2010;
+
+-- Requête 4 : Retrouvez les films qui ne sont pas sortis entre 2000 et 2010 
+
+SELECT Titles, Year FROM Movies 
+WHERE Year NOT BETWEEN 2000 AND 2010; (ou WHERE Year < 2000 OR Year >2010)
+
+-- Requête 5 : Trouves les 5 premiers Pixar et leurs dates
+
+SELECT Titles, Year FROM Movies 
+WHERE Year <= 2003; 
+
+-- Requête 6 : Trouves tous les films Toy story 
+
+SELECT Titles FROM Movies 
+WHERE Titles LIKE "Toy story%"; 
+
+-- Requête 7 : Trouves tous les films dirigés par John 
+
+SELECT Titles, Director FROM Movies 
+WHERE Director = "John";
+
+-- Requête 8 : Trouves tous les films non dirigés par John 
+
+SELECT Titles, Director FROM Movies
+WHERE Director != "John"; 
+
+Requête 9 : Trouves tous les films WALL-*
+
+SELECT Titles FROM Movies 
+WHERE Titles LIKE "WALL-_";
+
+-- Requête 10 : Liste tous les réalisateurs des films Pixar par ordre alphabétique sans doublons 
+
+SELECT DISTINCT Director FROM Movies 
+ORDER BY Director ASC
+
+-- Requête 11 : Liste les 4 derniers films Pixar du plus récent au moins récent 
+
+SELECT Titles, Year FROM Movies 
+ORDER BY Year DESC
+LIMIT 4
+
+-- Requête 12 : Liste les 5 premiers films Pixar classés par ordre alphabétique 
+
+SELECT Titles FROM Movies
+ORDER BY Titles ASC 
+LIMIT 5 
+
+-- Requête 13 : Liste les 5 prochains films Pixar classés par ordre alphabétique 
+
+SELECT Titles FROM Movies 
+ORDER BY titles ASC 
+LIMIT 5 OFFSET 5
+
+-- Requête 14 : Listez toutes les villes canadiennes et leur population 
+
+SELECT City, Country, Population FROM North_american_cities
+WHERE Country = "Canada"
+
+-- Requête 15 : Classez toutes les villes des USA par leur latitudes du Nord au Sud
+
+SELECT City, Latitude FROM North_american_cities
+WHERE Country = "USA"
+ORDER BY Latitude DESC;
+
+-- Requête 16 : Listez toutes les villes à l'ouest de Chicago, d'ouest en est
+
+SELECT City FROM North_american_cities 
+WHERE Longitude < -87
+ORDER BY Longitude ASC;
+
+-- Requête 17 : Citez les plus grandes villes du Mexique (par population)
+
+SELECT City, Population FROM North_american_cities
+WHERE Country = "Mexico"
+ORDER BY Population DESC
+LIMIT 2;
+
+-- Requête 18 : Enumerez les troisièmes et quatrièmes plus grandes villes des USA et leur population 
+
+SELECT City, Population FROM North_american_cities
+WHERE Country = "USA"
+ORDER BY Population DESC
+LIMIT 2 OFFSET 2;
+
+-- Requête 19 : Trouves les ventes nationales et internationales pour chaque films 
+
+SELECT Titles, Domestic_sales, International_sales 
+FROM Movies
+  JOIN Boxoffice
+    ON Movies.id = Boxoffice.Movies_id;
+
+-- Requête 20 : Montre les ventes des films qui ont fait à l'international qu'au national 
+SELECT Titles, International_sales 
+FROM Movies
+  JOIN Boxoffice
+    ON Movies.id = Boxoffice.Movies_id
+WHERE International_sales > Domestic_sales; 
+
+-- Requête 21 : Liste tous les films par leur note dans l'ordre décroissant 
+
+SELECT Titles, Rating
+FROM Movies
+  JOIN Boxoffice
+    ON Movies;id = Boxoffice.Movies_id
+ORDER BY Rating DESC;
+
+-- Requête 22 : Trouves la liste de tous les buildings qui ont des employés 
+
+SELECT DISTING Building FROM Employees;
+
+-- Requête 23 : Liste les building et leur capacité;
+
+SELECT Building_names, Capacity FROM Buildings
+
+-- Requête 24 : Liste les buildings et le rôle des employés dans chaque building 
+
+SELECT DISTINCT Building_names, Role 
+FROM Buildings
+  LEFT JOIN Employees
+    ON Building_names = Building
+
+-- Requête 25 : Trouver le nom des employés qui n'ont pas été affectés à un batiment
+
+SELECT Name, Role FROM Employees
+WHERE Building IS NULL;
+
+-- Requête 26 : Trouves le nom des buildings qui n'ont pas d'employés
+
+SELECT DISTINCT Building_names
+FROM Building
+  JOIN Employees
+    ON Building_names = Building
+WHERE Role IS NULL;
+
+-- Requête 27 : Liste tous les films et leurs ventes combinés en millions de dollar
+
+SELECT Title, (domestic_sales + international_sales)/1000000 as Sales
+FROM Movies
+  JOIN Boxoffices
+    ON Movies.id = Boxoffice.Movies_id;
+
+-- Requête 28 : Liste les films et leur note en pourcentage
+
+SELECT Titles, Rating*10 AS New_rating
+FROM Movies
+  JOIN Boxoffice
+    ON Movies.id = Boxoffice.Movies_id;
+
+-- Requête 29 : Trouves la plus longue période parmi les employés 
+
+SELECT MAX (Years_employed) AS Max_Years_employed 
+FROM Employees;
+
+-- Requête 30 : Pour chaque rôle, trouves le temps moyen des employés par rôle
+
+SELECT Role, AVG (Years_employed) AS Avg_Years_Employed
+FROM Employees 
+GROUP BY Role;
+
+-- Requête 31 : Trouves le total des années d'emplyés par building
+
+SELECT Buildings, SUM (Years_emplyed) AS Sum_Years_Employed
+FROM Employees
+GROUP BY Building;
+
+-- Requête 32 : Trouves le nombre d'artistes dans le studio 
+
+SELECT Role, COUNT (*) AS Sum_artist
+FROM Employees
+WHERE Role IS "Artist";
+
+-- Requête 33 : Trouves le nombre d'employés par rôle
+
+SELECT Role, COUNT (*) AS Number_employees
+FROM Employees 
+GROUP BY Role;
+
+-- Requête 34 : Trouves le nombre de films que chaque réalisateur a réalisé 
+
+SELECT Director, COUNT (id) AS Number_movies
+FROM Movies
+GROUP BY Director;
+
+-- Requête 35 : Trouves le nombre total de ventes domestiques et internationales par producteur
+
+SELECT Director, SUM (Domestic_sales + International_sales) AS Sales
+FROM Movies
+  INNER JOIN Boxoffice
+    ON Movies.id = Boxoffice.Movies_id
+GROUP BY Director;
+
+-- Requête 36 : Trouves le total d'années employés pour les ingénieurs
+
+SELECT Role, SUM (Years_employed) AS Sum_years_employed
+FROM Employees
+GROUP BY Role
+HAVING Role = "Engineer";
+
+-- Requête 37 : Ajoutes Toy story 4 à la liste des films
+
+INSERT INTO Movies
+VALUES (4, "Toy story 4", "John Lasseter", 2015, 90);
+
+-- Requête 38 : Corriges le directeur de Toy Story 4 
+
+UPDATE Movies
+SET Director = "John Lasseter"
+WHERE Id IS 4
